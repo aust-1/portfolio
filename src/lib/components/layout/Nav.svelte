@@ -12,15 +12,33 @@
   ];
 
   let menuOpen = $state(false);
+  let header: HTMLElement;
+  let burger: HTMLButtonElement;
+
+  function onKeydown(event: KeyboardEvent) {
+    if (menuOpen && event.key === 'Escape') {
+      menuOpen = false;
+      burger?.focus();
+    }
+  }
+
+  function onClick(event: MouseEvent) {
+    if (menuOpen && header && !header.contains(event.target as Node)) {
+      menuOpen = false;
+    }
+  }
   const isActive = (href: string) =>
     page.url.pathname === href || page.url.pathname.startsWith(`${href}/`);
 </script>
 
-<header class="nav own-grain">
+<svelte:window onkeydown={onKeydown} onclick={onClick} />
+
+<header class="nav own-grain" bind:this={header}>
   <div class="container bar">
     <a class="home" href="/" aria-label="Accueil, Eliott Roussille"><Monogram /></a>
 
     <button
+      bind:this={burger}
       class="burger t-ui"
       type="button"
       aria-expanded={menuOpen}
