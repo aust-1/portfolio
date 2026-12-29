@@ -28,3 +28,27 @@ test('le menu mobile ouvre la navigation', async ({ page }) => {
   await page.getByRole('link', { name: 'Parcours' }).click();
   await expect(page).toHaveURL(/\/parcours$/);
 });
+
+test('Échap ferme le menu mobile et rend le focus au bouton', async ({ page }) => {
+  await page.goto('/');
+  const burger = page.getByRole('button', { name: 'menu' });
+  await burger.click();
+  await expect(page.getByRole('button', { name: 'fermer' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  await page.keyboard.press('Escape');
+  await expect(burger).toHaveAttribute('aria-expanded', 'false');
+  await expect(burger).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Parcours' })).toBeHidden();
+});
+
+test("un clic hors de l'en-tête ferme le menu mobile", async ({ page }) => {
+  await page.goto('/');
+  const burger = page.getByRole('button', { name: 'menu' });
+  await burger.click();
+  await expect(page.getByRole('link', { name: 'Parcours' })).toBeVisible();
+  await page.mouse.click(180, 700);
+  await expect(burger).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('link', { name: 'Parcours' })).toBeHidden();
+});
